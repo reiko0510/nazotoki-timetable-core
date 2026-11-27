@@ -13,6 +13,7 @@ import { TicketView } from './ui/TicketView.js';
 import { MyScheduleDialog } from './ui/MyScheduleDialog.js';
 import { RouteView } from './ui/RouteView.js';
 import { VenueRouter } from './core/VenueRouter.js';
+import { eventDataPath } from './core/EventSource.js';
 import { closeTopLayer, runDirectionalTransition } from './ui/motion.js';
 import { HeroMotion } from './ui/heroMotion.js';
 import { ColTitleStrip } from './ui/ColTitleStrip.js';
@@ -23,6 +24,8 @@ let heroMotion = null;
 
 const urlParams = new URLSearchParams(window.location.search);
 const EVENT_KEY = urlParams.get('event') || 'default';
+/** ?event=<スラッグ> … public/events/<スラッグ>.json を読む（1 つのリポジトリで複数のイベントを持つ） */
+const EVENT_DATA_URL = eventDataPath(EVENT_KEY);
 const GAS_API_URL = urlParams.get('api') || (import.meta.env && import.meta.env.VITE_GAS_API_URL) || '';
 /**
  * ?mock=1 … 架空のサンプル会館、?mock=sample … 屋外の周辺地図つきのサンプル会場、
@@ -420,6 +423,14 @@ function applyLoadedData(rawData) {
 async function fetchLatestRawData() {
   if (FORCE_MOCK) {
     return await new MockAdapter(MOCK_URL).fetchData();
+  }
+
+  if (EVENT_DATA_URL) {
+    try {
+      return await new StaticJsonAdapter(EVENT_DATA_URL).fetchData();
+    } catch (eventErr) {
+      console.warn(`${EVENT_DATA_URL} を読めませんでした。data.json を読みます:`, eventErr);
+    }
   }
 
   try {

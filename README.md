@@ -47,6 +47,7 @@ npm run build
 ## ドキュメント
 
 - 設計思想・詳細なアーキテクチャおよび UI 仕様は [docs/DESIGN.md](docs/DESIGN.md) を参照してください。
+- 1 つのリポジトリで複数のイベントを持つ（`public/events/<スラッグ>.json` を `?event=<スラッグ>` で開き分ける）方法は [docs/EVENTS.md](docs/EVENTS.md) を参照してください。
 
 ## ライセンス・クレジット・ご利用について
 
