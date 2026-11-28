@@ -14,6 +14,7 @@ import { MyScheduleDialog } from './ui/MyScheduleDialog.js';
 import { RouteView } from './ui/RouteView.js';
 import { VenueRouter } from './core/VenueRouter.js';
 import { eventDataPath } from './core/EventSource.js';
+import { CloudSync } from './core/CloudSync.js';
 import { closeTopLayer, runDirectionalTransition } from './ui/motion.js';
 import { HeroMotion } from './ui/heroMotion.js';
 import { ColTitleStrip } from './ui/ColTitleStrip.js';
@@ -51,6 +52,10 @@ const state = {
 };
 
 const ticketView = new TicketView();
+/** claude.ai の Artifact で開いたときだけ、予定を本人専用の db にも保存する */
+const cloudSync = new CloudSync();
+let cloudRestoredFor = null;
+let cloudDirty = false;
 const routeView = new RouteView();
 const specPopup = new SpecPopup();
 
@@ -235,6 +240,39 @@ function loadVenueMap(url, shows) {
 function persistSelectionIfEditable() {
   if (!state.isSharePreviewMode) {
     Storage.savePlan(state.eventStorageId, state.selectedIds);
+    saveToCloud();
+  }
+}
+
+function saveToCloud() {
+  cloudDirty = true;
+  cloudSync.save(state.eventStorageId, {
+    plan: state.selectedIds,
+    excluded: filterModal ? Array.from(filterModal.excludedTitles) : []
+  });
+}
+
+/**
+ * db に保存してある予定を戻す（localStorage が消えていても予定が残るように）。
+ * 戻す前に利用者が操作していたら、そちらを正として db に書く。
+ */
+async function restoreFromCloud(eventId) {
+  if (cloudRestoredFor === eventId) return;
+  cloudRestoredFor = eventId;
+  const remote = await cloudSync.load(eventId);
+  if (state.eventStorageId !== eventId) return;
+  if (cloudDirty) return; // 読み込み中の操作は saveToCloud 済み
+  if (remote) {
+    if (!state.isSharePreviewMode) {
+      state.selectedIds = remote.plan.filter(id => state.showsMap.has(id));
+      Storage.savePlan(eventId, state.selectedIds);
+    }
+    Storage.saveExcludedTitles(eventId, remote.excluded);
+    filterModal.setContext(state.allShows, remote.excluded);
+    syncSelectionState();
+    renderTimetable();
+  } else if (!state.isSharePreviewMode && (state.selectedIds.length || filterModal.excludedTitles.size)) {
+    saveToCloud();
   }
 }
 
@@ -408,6 +446,7 @@ function applyLoadedData(rawData) {
 
   syncSelectionState();
   renderTimetable();
+  restoreFromCloud(state.eventStorageId);
   Analytics.init({
     config,
     eventId: state.eventStorageId,
@@ -501,6 +540,7 @@ function bindGlobalUiEvents() {
   document.getElementById('share-import-btn')?.addEventListener('click', () => {
     state.isSharePreviewMode = false;
     Storage.savePlan(state.eventStorageId, state.selectedIds);
+    saveToCloud();
     clearPlanQueryFromUrl();
     document.getElementById('share-preview-banner')?.classList.add('hidden');
   });
@@ -536,6 +576,7 @@ async function bootstrap() {
     onFilterChange: () => renderTimetable(),
     onExcludeChange: (excludedTitlesSet) => {
       Storage.saveExcludedTitles(state.eventStorageId, excludedTitlesSet);
+      saveToCloud();
       renderTimetable();
       scheduleDialog.updateState({
         isTitleExcludedFn: (title) => filterModal.isTitleExcluded(title)

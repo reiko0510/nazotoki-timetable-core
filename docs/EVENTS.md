@@ -45,3 +45,9 @@ node --test tests/event-source.test.js
 
 - 公演ビジュアル（ポスター）の URL は、権利者の了承があるものだけを入れる。無ければ空欄で「NoVisual」表示になる
 - `config` の `GitHubリポジトリ` は主催スプシから `data.json` を書き換えるための設定。手で JSON を書くイベントでは入れない
+
+## claude.ai の非公開ページ（Artifact）で使うとき
+
+- ページの URL にクエリを付けられないので、イベントの JSON を `data.json` として一緒に載せる
+- 予定と除外した公演は、localStorage に加えて Artifact の db（本人だけが読める `data/users/<id>/`）にも保存する（`src/core/CloudSync.js`）。claude.ai の中では localStorage が消えることがあるため。公開時に `capabilities: {db: {}, user: {}}` を宣言する
+- claude.ai の外（手元・GitHub Pages）では `window.claude` が無いので、今までどおり localStorage だけ
