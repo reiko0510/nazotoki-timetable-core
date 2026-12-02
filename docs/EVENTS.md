@@ -51,3 +51,7 @@ node --test tests/event-source.test.js
 - ページの URL にクエリを付けられないので、イベントの JSON を `data.json` として一緒に載せる
 - 予定と除外した公演は、localStorage に加えて Artifact の db（本人だけが読める `data/users/<id>/`）にも保存する（`src/core/CloudSync.js`）。claude.ai の中では localStorage が消えることがあるため。公開時に `capabilities: {db: {}, user: {}}` を宣言する
 - claude.ai の外（手元・GitHub Pages）では `window.claude` が無いので、今までどおり localStorage だけ
+
+## 残り枚数（任意）
+
+- 公演の行に列「残数」（数字）を入れると、タイムテーブルの枠の右下に「残N枚」と出る（1枚以下は赤）。空欄なら何も出ない。売り切れは今までどおり「完売設定」で SOLD OUT

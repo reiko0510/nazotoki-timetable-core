@@ -942,6 +942,44 @@
   letter-spacing: 0.04em;
 }
 
+.remain-stamp {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  background: var(--fes-surface, #ffffff);
+  color: var(--fes-ink);
+  border: 1px solid var(--fes-border-strong);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  line-height: 1.5;
+}
+
+/* 高さの低い枠（15〜20分の公演など）：印を時刻の右に並べ、文字に重ねない */
+.show-card.is-compact {
+  flex-direction: row;
+  gap: 4px;
+  padding: 2px 6px;
+}
+
+.show-card.is-compact .card-time {
+  width: auto;
+  font-size: 10px;
+}
+
+.show-card.is-compact .sold-out-stamp,
+.show-card.is-compact .remain-stamp {
+  position: static;
+  flex: none;
+}
+
+.remain-stamp.is-few {
+  color: #9f1239;
+  border-color: #9f1239;
+}
+
 .final-phase-block {
   position: absolute;
   left: 0;

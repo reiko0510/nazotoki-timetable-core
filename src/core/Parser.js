@@ -107,6 +107,15 @@ export class Parser {
   }
 
   /**
+   * 残り枚数（任意の列「残数」）。空欄や数でない値は null（表示しない）
+   */
+  static parseRemaining(raw) {
+    const str = String(raw ?? '').trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
+    if (!/^\d+$/.test(str)) return null;
+    return parseInt(str, 10);
+  }
+
+  /**
    * 内容目安・タグの自動分割
    */
   static parseTags(rawText) {
@@ -160,6 +169,7 @@ export class Parser {
 
     const difficulty = this.parseDifficulty(rawShow['難易度']);
     const isSoldOut = this.parseSoldOut(rawShow['完売設定'] || rawShow['完売表示']);
+    const remaining = this.parseRemaining(rawShow['残数']);
     const tags = this.parseTags(rawShow['内容目安'] || rawShow['内容目安(雰囲気)']);
 
     const visualSrc = rawShow['公演ビジュアルURL'] || rawShow['ビジュアルURL'];
@@ -184,6 +194,7 @@ export class Parser {
       visualUrl,
       visualThumbnail,
       isSoldOut,
+      remaining,
       fee: rawShow['参加料金'] || rawShow['参加費'] || '',
       reserveType,
       isFlexibleTime,
