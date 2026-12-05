@@ -244,6 +244,19 @@ function persistSelectionIfEditable() {
   }
 }
 
+/**
+ * データで「予約済み」の回は、必ず予定に入れる（共有プレビュー中は触らない）。
+ * 入れたら true。db への保存は呼び出し側が決める（db から戻す前に書くと、戻す処理が飛ばされるため）
+ */
+function addReservedToSelection() {
+  if (state.isSharePreviewMode) return false;
+  const missing = state.allShows.filter(s => s.isReserved && !state.selectedIds.includes(s.id)).map(s => s.id);
+  if (!missing.length) return false;
+  state.selectedIds = [...state.selectedIds, ...missing];
+  Storage.savePlan(state.eventStorageId, state.selectedIds);
+  return true;
+}
+
 function saveToCloud() {
   cloudDirty = true;
   cloudSync.save(state.eventStorageId, {
@@ -269,6 +282,7 @@ async function restoreFromCloud(eventId) {
     }
     Storage.saveExcludedTitles(eventId, remote.excluded);
     filterModal.setContext(state.allShows, remote.excluded);
+    if (addReservedToSelection()) saveToCloud();
     syncSelectionState();
     renderTimetable();
   } else if (!state.isSharePreviewMode && (state.selectedIds.length || filterModal.excludedTitles.size)) {
@@ -437,6 +451,7 @@ function applyLoadedData(rawData) {
     state.isSharePreviewMode = false;
     const savedIds = Storage.loadPlan(state.eventStorageId);
     state.selectedIds = savedIds.filter(id => state.showsMap.has(id));
+    addReservedToSelection();
     if (shareBanner) shareBanner.classList.add('hidden');
   }
 

@@ -957,6 +957,21 @@
   line-height: 1.5;
 }
 
+.reserved-stamp {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  background: var(--fes-accent);
+  color: var(--fes-ink);
+  border: 1px solid var(--fes-border-strong);
+  font-size: 8px;
+  font-weight: 900;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  line-height: 1.5;
+  z-index: 2;
+}
+
 /* 高さの低い枠（15〜20分の公演など）：印を時刻の右に並べ、文字に重ねない */
 .show-card.is-compact {
   flex-direction: row;
@@ -970,7 +985,8 @@
 }
 
 .show-card.is-compact .sold-out-stamp,
-.show-card.is-compact .remain-stamp {
+.show-card.is-compact .remain-stamp,
+.show-card.is-compact .reserved-stamp {
   position: static;
   flex: none;
 }

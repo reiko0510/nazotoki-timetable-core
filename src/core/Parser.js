@@ -170,6 +170,7 @@ export class Parser {
     const difficulty = this.parseDifficulty(rawShow['難易度']);
     const isSoldOut = this.parseSoldOut(rawShow['完売設定'] || rawShow['完売表示']);
     const remaining = this.parseRemaining(rawShow['残数']);
+    const isReserved = this.parseSoldOut(rawShow['予約済み']);
     const tags = this.parseTags(rawShow['内容目安'] || rawShow['内容目安(雰囲気)']);
 
     const visualSrc = rawShow['公演ビジュアルURL'] || rawShow['ビジュアルURL'];
@@ -195,6 +196,7 @@ export class Parser {
       visualThumbnail,
       isSoldOut,
       remaining,
+      isReserved,
       fee: rawShow['参加料金'] || rawShow['参加費'] || '',
       reserveType,
       isFlexibleTime,

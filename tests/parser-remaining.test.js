@@ -14,3 +14,10 @@ test('公演の正規化で remaining に入る（列が無いデータは null 
   assert.equal(Parser.normalizeShow({ '開始時間(hh:mm)': '10:00', '所要時間(分)': '30', '残数': '2' }, 0).remaining, 2);
   assert.equal(Parser.normalizeShow({ '開始時間(hh:mm)': '10:00', '所要時間(分)': '30' }, 0).remaining, null);
 });
+
+test('列「予約済み」に値があれば isReserved（空欄・FALSE などは false）', () => {
+  const n = (v) => Parser.normalizeShow({ '開始時間(hh:mm)': '10:00', '所要時間(分)': '30', '予約済み': v }, 0).isReserved;
+  assert.equal(n('予約済み'), true);
+  assert.equal(n('TRUE'), true);
+  for (const v of ['', 'FALSE', 'off', undefined]) assert.equal(n(v), false, String(v));
+});

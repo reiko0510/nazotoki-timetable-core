@@ -341,6 +341,9 @@ export class MyScheduleDialog {
     if (isFlexible) {
       return '<span style="font-size:10px; font-weight:800; color:var(--fes-main);">当日現地受付</span>';
     }
+    if (show.isReserved) {
+      return '<span class="tl-reserved-label">予約済</span>';
+    }
     const groupKey = showKeyMap.get(show.title) || show.id;
     const isUnlocked = this.unlockedShows.has(groupKey);
     const hasLock = Boolean(show.password) && !isUnlocked;

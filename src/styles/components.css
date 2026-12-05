@@ -802,6 +802,16 @@ dialog.fes-dialog::backdrop {
   text-decoration: none;
 }
 
+.tl-reserved-label {
+  padding: 3px 9px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--fes-border-strong);
+  background: var(--fes-accent);
+  color: var(--fes-ink);
+  font-size: 10px;
+  font-weight: 900;
+}
+
 .tl-conflict-banner {
   background: var(--fes-danger-bg);
   color: #9f1239;
